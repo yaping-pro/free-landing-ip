@@ -1,0 +1,23 @@
+# Example skeleton for Route B (loopback-only, memory-capped).
+# Replace <your-mihomo-config-dir> with a local private directory (chmod 700).
+
+services:
+  vpngate-pool:
+    image: metacubex/mihomo:latest
+    container_name: flip-route-b
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - "127.0.0.1:18082:18082"
+    volumes:
+      - <your-mihomo-config-dir>:/root/.config/mihomo:ro
+    mem_limit: 256m
+    cpus: 0.50
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

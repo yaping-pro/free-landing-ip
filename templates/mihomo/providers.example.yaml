@@ -1,0 +1,12 @@
+# Example direct Route-A HTTPS proxy snippet for Mihomo (subdomain-token auth).
+# Do NOT put real credentials in this file. Copy to a private 600 config.
+
+proxies:
+  - name: "Route-A-URnetwork-DirectHTTPS"
+    type: http
+    # Empty-password http+tls auth often fails; use <lowercase-token>.<edge-host>
+    server: "<lowercase-token>.<edge-host>"
+    port: 443
+    tls: true
+    skip-cert-verify: false
+    udp: false

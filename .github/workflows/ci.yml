@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate JSON templates
+        run: |
+          python3 -m json.tool templates/sing-box/routing.example.json > /dev/null
+          python3 -m json.tool routes/route-a-urnetwork/profile.example.json > /dev/null
+          python3 -m json.tool routes/route-c-xray-proxyip/xray-proxyip.example.json > /dev/null
+
+      - name: Compile Python scripts
+        run: python3 -m py_compile automation/*.py
+
+      - name: Check bash syntax
+        run: bash -n install.sh
+
+      - name: Run fail-closed & DNS/QUIC assertion gate
+        run: python3 automation/verify-fail-closed.py
+
+      - name: Smoke-test automation CLI entrypoints
+        run: |
+          python3 automation/refresh.example.py --dry-run > /dev/null
+          python3 automation/doctor.py --help > /dev/null
+          bash install.sh --dry-run --profile lite > /dev/null
+
+      - name: Basic secret leak check
+        run: |
+          if grep -rnE "(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|BEGIN (RSA|OPENSSH|EC|PRIVATE) KEY|sk-[A-Za-z0-9]{20,})" --exclude-dir=.git .; then
+            echo "Potential secret leaked!" >&2
+            exit 1
+          fi

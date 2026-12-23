@@ -1,0 +1,72 @@
+# Drop-in Mihomo (Clash Meta) routing skeleton for free-landing-ip.
+# Attach to your existing VPS config; NEVER include real tokens or IPs here.
+
+proxies:
+  - name: "Route-A-URnetwork"
+    type: socks5
+    server: 127.0.0.1
+    port: 18081
+    udp: false
+
+  - name: "Route-B-VPNGate"
+    type: socks5
+    server: 127.0.0.1
+    port: 18082
+    udp: false
+
+  - name: "Route-C-ProxyIP-CF"
+    type: socks5
+    server: 127.0.0.1
+    port: 18083
+    udp: false
+
+proxy-groups:
+  # Daily traffic: VPS direct egress (speed first)
+  - name: "Daily-Direct"
+    type: select
+    proxies:
+      - DIRECT
+
+  # Sensitive traffic (AI / X / Google / Signup & Auth):
+  # Fail-closed! Ends with REJECT; NEVER add DIRECT or datacenter nodes here.
+  - name: "Sensitive-Clean-Exit"
+    type: fallback
+    url: "https://www.gstatic.com/generate_204"
+    expected-status: 204
+    interval: 180
+    timeout: 6000
+    lazy: false
+    proxies:
+      - "Route-A-URnetwork"
+      - "Route-B-VPNGate"
+      - REJECT
+
+  # Cloudflare-shielded fallback pool ONLY (never sole exit for sensitive logins)
+  - name: "CF-Fallback"
+    type: select
+    proxies:
+      - "Route-C-ProxyIP-CF"
+      - REJECT
+
+rules:
+  # Block QUIC (UDP:443) for sensitive domains so browsers cleanly fall back to TCP
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,openai.com)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,chatgpt.com)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.ai)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,x.com)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,google.com)),REJECT
+
+  # Sensitive / account domains -> clean residential exit (fail-closed)
+  - DOMAIN-SUFFIX,openai.com,Sensitive-Clean-Exit
+  - DOMAIN-SUFFIX,chatgpt.com,Sensitive-Clean-Exit
+  - DOMAIN-SUFFIX,claude.ai,Sensitive-Clean-Exit
+  - DOMAIN-SUFFIX,anthropic.com,Sensitive-Clean-Exit
+  - DOMAIN-SUFFIX,x.com,Sensitive-Clean-Exit
+  - DOMAIN-SUFFIX,twitter.com,Sensitive-Clean-Exit
+  - DOMAIN-SUFFIX,google.com,Sensitive-Clean-Exit
+  - DOMAIN-SUFFIX,accounts.google.com,Sensitive-Clean-Exit
+  - DOMAIN-SUFFIX,googleapis.com,Sensitive-Clean-Exit
+  - DOMAIN-SUFFIX,github.com,Sensitive-Clean-Exit
+
+  # Everything else -> VPS direct egress (speed first)
+  - MATCH,Daily-Direct

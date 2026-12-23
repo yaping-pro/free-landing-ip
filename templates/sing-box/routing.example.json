@@ -1,0 +1,121 @@
+{
+  "log": {
+    "level": "warn"
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "dns-direct",
+        "address": "https://1.1.1.1/dns-query",
+        "detour": "direct-vps"
+      },
+      {
+        "tag": "dns-sensitive",
+        "address": "https://1.1.1.1/dns-query",
+        "detour": "sensitive-exit"
+      }
+    ],
+    "rules": [
+      {
+        "domain_suffix": [
+          "openai.com",
+          "chatgpt.com",
+          "claude.ai",
+          "anthropic.com",
+          "x.com",
+          "twitter.com",
+          "google.com",
+          "accounts.google.com",
+          "googleapis.com",
+          "github.com"
+        ],
+        "server": "dns-sensitive"
+      }
+    ],
+    "final": "dns-direct"
+  },
+  "outbounds": [
+    {
+      "tag": "direct-vps",
+      "type": "direct"
+    },
+    {
+      "tag": "route-a-urnetwork",
+      "type": "socks",
+      "server": "127.0.0.1",
+      "server_port": 18081
+    },
+    {
+      "tag": "route-b-vpngate",
+      "type": "socks",
+      "server": "127.0.0.1",
+      "server_port": 18082
+    },
+    {
+      "tag": "route-c-proxyip",
+      "type": "socks",
+      "server": "127.0.0.1",
+      "server_port": 18083
+    },
+    {
+      "tag": "block",
+      "type": "block"
+    },
+    {
+      "tag": "sensitive-exit",
+      "type": "selector",
+      "outbounds": [
+        "route-a-urnetwork",
+        "route-b-vpngate",
+        "block"
+      ],
+      "default": "route-a-urnetwork",
+      "interrupt_exist_connections": true
+    },
+    {
+      "tag": "cf-fallback",
+      "type": "selector",
+      "outbounds": [
+        "route-c-proxyip",
+        "block"
+      ],
+      "default": "route-c-proxyip"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "quic",
+        "domain_suffix": [
+          "openai.com",
+          "chatgpt.com",
+          "claude.ai",
+          "anthropic.com",
+          "x.com",
+          "twitter.com",
+          "google.com",
+          "accounts.google.com",
+          "googleapis.com",
+          "github.com"
+        ],
+        "outbound": "block"
+      },
+      {
+        "domain_suffix": [
+          "openai.com",
+          "chatgpt.com",
+          "claude.ai",
+          "anthropic.com",
+          "x.com",
+          "twitter.com",
+          "google.com",
+          "accounts.google.com",
+          "googleapis.com",
+          "github.com"
+        ],
+        "outbound": "sensitive-exit"
+      }
+    ],
+    "final": "direct-vps"
+  }
+}

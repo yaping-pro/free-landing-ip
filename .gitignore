@@ -1,0 +1,29 @@
+# Credentials & private environment
+.env
+.env.*
+!.env.example
+creds*.json
+*secret*
+*token*
+*.key
+*.pem
+
+# Runtime state & generated private configs
+state/
+out/
+*.local.yaml
+*.local.yml
+*.local.json
+*.private.yaml
+*.private.json
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & editor noise
+.DS_Store
+Thumbs.db
+*.swp

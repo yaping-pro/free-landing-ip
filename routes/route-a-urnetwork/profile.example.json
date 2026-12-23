@@ -1,0 +1,13 @@
+{
+  "route": "route-a-urnetwork",
+  "protocol": "https-connect",
+  "server": "<lowercase-token>.<edge-host>",
+  "port": 443,
+  "tls": true,
+  "country": "US",
+  "sticky_provider_id": "<provider-id>",
+  "daily_quota_gib": 30,
+  "reset_utc": "00:00",
+  "fail_closed": true,
+  "notes": "Placeholder only. Never commit real tokens or provider IDs."
+}
