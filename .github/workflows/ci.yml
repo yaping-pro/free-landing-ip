@@ -20,13 +20,16 @@ jobs:
         run: |
           python3 -m json.tool templates/sing-box/routing.example.json > /dev/null
           python3 -m json.tool routes/route-a-urnetwork/profile.example.json > /dev/null
+          python3 -m json.tool routes/route-a-urnetwork/sing-box-outbound.example.json > /dev/null
           python3 -m json.tool routes/route-c-xray-proxyip/xray-proxyip.example.json > /dev/null
 
       - name: Compile Python scripts
-        run: python3 -m py_compile automation/*.py
+        run: python3 -m py_compile automation/*.py routes/route-b-vpngate-tunnel/*.py
 
       - name: Check bash syntax
-        run: bash -n install.sh
+        run: |
+          bash -n install.sh
+          bash -n routes/route-c-xray-proxyip/run-sidecar.sh
 
       - name: Run fail-closed & DNS/QUIC assertion gate
         run: python3 automation/verify-fail-closed.py
@@ -35,7 +38,11 @@ jobs:
         run: |
           python3 automation/refresh.example.py --dry-run > /dev/null
           python3 automation/doctor.py --help > /dev/null
+          python3 routes/route-b-vpngate-tunnel/fetch-vpngate.py --dry-run > /dev/null
+          bash routes/route-c-xray-proxyip/run-sidecar.sh --dry-run > /dev/null
           bash install.sh --dry-run --profile lite > /dev/null
+          bash install.sh --dry-run --profile standard > /dev/null
+          bash install.sh --dry-run --profile full > /dev/null
 
       - name: Basic secret leak check
         run: |

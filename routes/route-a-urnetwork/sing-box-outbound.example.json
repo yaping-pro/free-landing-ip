@@ -1,0 +1,9 @@
+{
+  "tag": "route-a-urnetwork",
+  "type": "http",
+  "server": "<lowercase-token>.bringyour.com",
+  "server_port": 7119,
+  "tls": {
+    "enabled": true
+  }
+}

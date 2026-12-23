@@ -32,9 +32,9 @@
 
 | 路线 | 实现原理 | 适合场景 | 核心限制 / 边界 | 状态 | 最近核实 |
 |---|---|---|---|---|---|
-| **[路线 A](./routes/route-a-urnetwork/)** | URnetwork 免费档 HTTPS CONNECT 托管代理 | AI / X / Google / 注册验证、低配小鸡首选（`lite`） | **30 GiB/天**（UTC `00:00` 刷新不结转）；**1 账号同时仅 1 条活出口**；经 Operator 转换非端到端密封 | `Active` | `2026-12-23` |
-| **[路线 B](./routes/route-b-vpngate-tunnel/)** | VPN Gate 志愿者 OpenVPN 隧道 + 连后验国门禁 | 全网通、免注册额外账号 | 公共池拥挤、英国/香港等小池常缺节点；**必须连上后实测验国与剔除机房** | `Active` | `2026-12-23` |
-| **[路线 C](./routes/route-c-xray-proxyip/)** | 公开 ProxyIP 池 + Xray `freedom redirect` | CF 系高风控站大池冗余备用 | **仅 TLS SNI 转发（Mihomo 握不上手，须用 Xray）**；公开节点安全性不可控 | `Experimental` | `2026-12-23` |
+| **[路线 A](./routes/route-a-urnetwork/)** | URnetwork 免费档 HTTPS CONNECT 托管代理 | AI / X / Google / 注册验证、低配小鸡首选（`lite`） | **30 GiB/天**（UTC `00:00` 刷新不结转）；**1 账号同时仅 1 条活出口**；经 Operator 终结 TLS；端口非固定 `443`（实测如 `7119`） | `Live Verified` | `2026-12-23` |
+| **[路线 B](./routes/route-b-vpngate-tunnel/)** | VPN Gate 志愿者 OpenVPN 隧道 + 连后验国门禁 | 全网通、免注册额外账号（`standard`，适合有 Docker / ≥1G VPS） | 公共池拥挤、英国/香港等小池常缺节点；**必须连上后实测验国与剔除机房** | `Ready · Pending Live Test` | `2026-12-23` |
+| **[路线 C](./routes/route-c-xray-proxyip/)** | 公开 ProxyIP 池 + Xray `freedom redirect` | CF 系高风控站大池冗余备用（`full`，轻量 Xray sidecar） | **仅 TLS SNI 转发（Mihomo 握不上手，须用 Xray）**；公开节点安全性不可控 | `Ready · Experimental` | `2026-12-23` |
 
 ---
 

@@ -17,7 +17,20 @@
 2. **Untrusted public nodes**: Operators of public ProxyIP endpoints are anonymous. Never send passwords, payment details, or session tokens exclusively over Route C.
 3. **Strict admission**: Filter candidates by ASN (consumer ISP only), live TLS dial test, and risk score (`< 10%`) before admitting them into the pool.
 
+## Quick Enable (Experimental, CF Fallback ONLY)
+```bash
+# 1. Copy example config and fill a verified ProxyIP host
+cp routes/route-c-xray-proxyip/xray-proxyip.example.json ~/.config/free-landing-ip/xray-proxyip.json
+
+# 2. Dry-run launcher check
+bash routes/route-c-xray-proxyip/run-sidecar.sh --dry-run
+
+# 3. Start loopback-only Xray sidecar on 127.0.0.1:18083
+bash routes/route-c-xray-proxyip/run-sidecar.sh
+```
+
 ## Files
+- [`run-sidecar.sh`](./run-sidecar.sh) — Loopback-only Xray sidecar launcher (`--dry-run` supported).
 - [`xray-proxyip.example.json`](./xray-proxyip.example.json) — Loopback-only Xray sidecar skeleton.
 
 ## Reference

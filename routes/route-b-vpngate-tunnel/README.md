@@ -16,7 +16,20 @@
 4. **Loopback only**: Bind the local SOCKS5 anchor strictly to `127.0.0.1` (`127.0.0.1:18082`). Never expose it to `0.0.0.0`.
 5. **Memory guard on 1 GB VPS**: Cap container memory (`mem_limit: 256m`). If your VPS already runs DERP/Hy2 with tight RAM, prefer `lite` (Route A) first.
 
+## Quick Enable (on VPS with Docker / ≥1 GB RAM)
+```bash
+# 1. Inspect candidate list from official VPN Gate API (read-only)
+python3 routes/route-b-vpngate-tunnel/fetch-vpngate.py --country US --limit 5
+
+# 2. Bring up loopback-only container after preparing your Mihomo config dir
+docker compose -f routes/route-b-vpngate-tunnel/docker-compose.example.yml up -d
+
+# 3. Verify real exit country & hosting=false AFTER connecting
+python3 automation/doctor.py --redact
+```
+
 ## Files
+- [`fetch-vpngate.py`](./fetch-vpngate.py) — Stdlib-only official VPN Gate API candidate fetcher (`--dry-run` supported).
 - [`docker-compose.example.yml`](./docker-compose.example.yml) — Minimal loopback-only container skeleton with memory cap.
 
 ## Upstream Reference

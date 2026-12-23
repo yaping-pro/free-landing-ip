@@ -32,9 +32,9 @@ Your Device ──▶ Your VPS (existing entry: Hy2 / VLESS / Reality)
 
 | Route | Mechanism | Best For | Key Limits | Status | Last Verified |
 |---|---|---|---|---|---|
-| **[Route A](./routes/route-a-urnetwork/)** | URnetwork free hosted HTTPS CONNECT proxy | Signup, AI, X, Google, low-RAM VPS (`lite`) | **30 GiB/day** (UTC 00:00 reset, no rollover); **1 active exit per account**; operator-mediated (not E2E sealed) | `Active` | `2026-12-23` |
-| **[Route B](./routes/route-b-vpngate-tunnel/)** | VPN Gate volunteer OpenVPN tunnel + post-connect geo gate | Full-web routing without extra accounts | Public pool congestion; small pools (UK/HK) often sparse; **must verify country & non-hosting after connect** | `Active` | `2026-12-23` |
-| **[Route C](./routes/route-c-xray-proxyip/)** | Public ProxyIP pool + Xray `freedom redirect` | Large fallback pool for Cloudflare-class sites | **TLS SNI relay only** (incompatible with Mihomo directly; requires Xray); untrusted public nodes | `Experimental` | `2026-12-23` |
+| **[Route A](./routes/route-a-urnetwork/)** | URnetwork free hosted HTTPS CONNECT proxy | Signup, AI, X, Google, low-RAM VPS (`lite`) | **30 GiB/day** (UTC 00:00 reset, no rollover); **1 active exit per account**; operator-terminated TLS; non-`443` port (e.g. `7119`) | `Live Verified` | `2026-12-23` |
+| **[Route B](./routes/route-b-vpngate-tunnel/)** | VPN Gate volunteer OpenVPN tunnel + post-connect geo gate | Full-web routing without extra accounts (`standard`, VPS with Docker / ≥1 GB RAM) | Public pool congestion; small pools (UK/HK) often sparse; **must verify country & non-hosting after connect** | `Ready · Pending Live Test` | `2026-12-23` |
+| **[Route C](./routes/route-c-xray-proxyip/)** | Public ProxyIP pool + Xray `freedom redirect` | Large fallback pool for Cloudflare-class sites (`full`, Xray sidecar) | **TLS SNI relay only** (incompatible with Mihomo directly; requires Xray); untrusted public nodes | `Ready · Experimental` | `2026-12-23` |
 
 ---
 
