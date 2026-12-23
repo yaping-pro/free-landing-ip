@@ -25,6 +25,11 @@
    - Sample 2 (VPS probe): `US / Ashburn / ISP: 3xK Tech GmbH / hosting=False` (`195.63.x.x`)
    - Takeaway: `ip-api` alone can mark non-residential ASNs as `hosting=False`. Multi-source reputation gates and sticky provider pinning are essential for account stability.
 3. **Why `lite` fits 1 GB VPS nodes best**: Reusing the existing `sing-box` process saves `~59.4 MB` RSS compared to a standalone sidecar, and avoids Docker overhead entirely on memory-constrained hosts.
+4. **Live Route B API pool check (2026-12-23, anonymized)**:
+   - Single-moment snapshot from official VPN Gate API: `US=0`, `JP=5+`, `GB=1`.
+   - **`GB` label lied in live verification**: the sole `GB`-tagged candidate (`31.77.x.x`) actually resolved to **`CC=FI`, `hosting=True` (`Nekobyte International Limited`)**.
+   - Meanwhile, top `JP` candidates resolved to real Japanese consumer broadband ISPs (`Sony Network Communications`, `KDDI`, all `hosting=False`).
+   - Takeaway: Never rely on a single target country on Route B, and **never** skip post-connect geo + `hosting=false` verification.
 
 ## Reproduce With `doctor.py`
 
