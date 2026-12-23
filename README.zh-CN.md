@@ -4,7 +4,7 @@
 
 **已有 VPS 的情况下，零成本接入分级免费落地 IP：省心自动更新、Fail-Closed 断线防漏、低内存常驻、绝不侵入你原有的入口与订阅。**
 
-> 当前状态：**v0.1.0（Private 预发布草稿）** — 完整文档、三路线指南、`sing-box` / `mihomo` 分流模板骨架、Fail-Closed 校验门与只读体检工具已就绪；脱敏实测基准将在 VPS 24–48h 压测完成后补入 [`docs/benchmarks.md`](./docs/benchmarks.md) 再转 Public 开源。
+> 当前状态：**v1.0.0（Public 正式发布）** — 路线 A 已在 `1 GB` VPS 实测通过；路线 B 官方 API 拉取与假标签反例已实测记录；路线 B / C 部署模板已就绪，可供配置更强的 VPS 用户一键启用。详见 [`docs/benchmarks.md`](./docs/benchmarks.md)。
 
 ---
 

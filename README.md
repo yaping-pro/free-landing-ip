@@ -4,7 +4,7 @@ English | [简体中文](./README.zh-CN.md)
 
 **Bring your own VPS. Route only what needs a clean exit through free, tiered landing IPs — with fail-closed leak protection, zero-touch refreshes, and honest limits.**
 
-> Status: **v0.1.0 (Pre-release / Private Draft)** — Config templates, fail-closed assertions, and read-only diagnostics are ready; real-world 24–48h soak-test benchmarks will be published in [`docs/benchmarks.md`](./docs/benchmarks.md) before public release.
+> Status: **v1.0.0 (Public Release)** — Route A is live-verified on a 1 GB VPS; Route B's official API fetcher and spoofed-label findings are verified; Routes B & C deployment templates are ready to enable on stronger VPS nodes. See [`docs/benchmarks.md`](./docs/benchmarks.md).
 
 ---
 
