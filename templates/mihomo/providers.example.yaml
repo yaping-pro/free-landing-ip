@@ -6,7 +6,8 @@ proxies:
     type: http
     # Empty-password http+tls auth often fails; use <lowercase-token>.<edge-host>
     server: "<lowercase-token>.<edge-host>"
-    port: 443
+    # Use the exact port shown on your URnetwork proxy URL (commonly 7119, not 443)
+    port: 7119
     tls: true
     skip-cert-verify: false
     udp: false
