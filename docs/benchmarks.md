@@ -1,21 +1,30 @@
-# Benchmarks (Anonymized Template)
+# Benchmarks (Anonymized Live Results)
 
-> **Status**: Pending real-world 24–48h soak test. All published metrics will be strictly anonymized (`--redact`) with zero VPS IPs, domains, or account identifiers.
+> All published metrics are strictly anonymized (`--redact`). No VPS IPs, domains, tokens, or account identifiers are stored here.
 
 ## Test Environment (Redacted)
-- VPS Class: `1 vCPU / 1 GB RAM + 2 GB Swap` (co-located with existing services)
-- Active Profile Tested: `TBD`
-- Test Window: `TBD`
+- VPS Class: `2 vCPU / 1 GB RAM (969 MB) + 2 GB Swap` (co-located with existing proxy & relay services; ~404–418 MB RAM available before test)
+- Proxy Core: `sing-box 1.14.3`
+- Active Profile Tested: `lite` (Route A — URnetwork free hosted HTTPS CONNECT proxy on non-443 port `7119`)
+- Test Date: `2026-12-23`
 
 ## Results Table
 
 | Metric | Daily (VPS Direct) | Route A (URnetwork) | Route B (VPN Gate) | Route C (ProxyIP) |
 |---|---|---|---|---|
-| Median Latency (`204`) | `TBD` | `TBD` | `TBD` | `TBD` |
-| 24h Availability | `TBD` | `TBD` | `TBD` | `TBD` |
-| Auto-Failover Recovery | N/A | `TBD` | `TBD` | `TBD` |
-| Peak RSS Memory | `TBD` | `TBD` | `TBD` | `TBD` |
-| Fail-Closed Leak Test | N/A | `TBD` | `TBD` | `TBD` |
+| `generate_204` Latency | `0.085s` (`HTTP 204`) | `2.11s` (`HTTP 204`) | Not deployed yet | Not deployed yet |
+| Sample Exit Check | `US`, `hosting=True` (`34.4.x.x`) | `US`, `hosting=False` (see drift note) | Not deployed yet | Not deployed yet |
+| Fail-Closed Leak Test | N/A | **PASS** (`block` outbound, curl exit `97`, zero leak) | Pending | Pending |
+| Sidecar RSS (standalone) | N/A | `59.4 MB` (≈ `0 MB` extra when merged into existing `sing-box`) | N/A (Docker omitted on 1 GB VPS) | Pending |
+
+## Key Real-World Findings (2026-12-23)
+
+1. **Hosted HTTPS proxy port is not fixed to `443`**: Live URnetwork free HTTPS proxy used port `7119` (`*.bringyour.com`, subdomain-token auth, no username/password). Always read the exact port from your proxy URL.
+2. **Exit drift & single-source blind spot observed within 2 minutes**:
+   - Sample 1 (Mac probe): `US / Ashburn / ISP: RCN / hosting=False` (`78.105.x.x`)
+   - Sample 2 (VPS probe): `US / Ashburn / ISP: 3xK Tech GmbH / hosting=False` (`195.63.x.x`)
+   - Takeaway: `ip-api` alone can mark non-residential ASNs as `hosting=False`. Multi-source reputation gates and sticky provider pinning are essential for account stability.
+3. **Why `lite` fits 1 GB VPS nodes best**: Reusing the existing `sing-box` process saves `~59.4 MB` RSS compared to a standalone sidecar, and avoids Docker overhead entirely on memory-constrained hosts.
 
 ## Reproduce With `doctor.py`
 
