@@ -18,7 +18,15 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
+
+ExitVerdict = Literal[
+    "RESIDENTIAL_VERIFIED",
+    "NON_HOSTING_UNKNOWN",
+    "SUSPECT_ISP",
+    "HOSTING",
+    "DOWN",
+]
 
 
 def safe_score(value: int | float | None) -> int | float | str:
@@ -26,10 +34,28 @@ def safe_score(value: int | float | None) -> int | float | str:
     return value if value is not None else "UNKNOWN"
 
 
+def classify_exit(
+    hosting: bool,
+    asn: int | None,
+    residential_asns: set[int],
+    suspect_isp: bool = False,
+) -> ExitVerdict:
+    """5-tier exit classification avoiding false kills on small residential ISPs."""
+    if hosting:
+        return "HOSTING"
+    if suspect_isp:
+        return "SUSPECT_ISP"
+    if asn is not None and asn in residential_asns:
+        return "RESIDENTIAL_VERIFIED"
+    return "NON_HOSTING_UNKNOWN"
+
+
 @dataclasses.dataclass
 class ExitStatus:
     adapter: str
     healthy: bool
+    verdict: ExitVerdict = "DOWN"
+    asn: str = "UNKNOWN"
     consecutive_failures: int = 0
     country: str = "UNKNOWN"
     hosting: bool | None = None

@@ -1,11 +1,19 @@
 # Exit Selection Gates & Measurement Discipline
 
-## 1. Multi-Source Screening (Never Trust One Score)
+## 1. Three-Layer Verification Pyramid
+
+1. **L1 — Offline Zero-Quota ASN Pre-Check**: Use open local datasets so you never burn API quota guessing hosting vs residential:
+   - [`nanoip-org/residential-asn-dataset`](https://github.com/nanoip-org/residential-asn-dataset) (CC BY 4.0) — 1,390 residential carrier ASNs across 33 countries (~137 KB JSON).
+   - [`openasn/openasn`](https://github.com/openasn/openasn) (MIT) — Open IP classification database (`residential`, `mobile`, `hosting`, `VPN`, `Tor`).
+2. **L2 — Lightweight Patrol Cross-Check (10-minute loop)**: Probe `ip-api` (`hosting` + `as` / `ASN`) plus known hosting ISP keywords and classify into **5 explicit tiers** (`RESIDENTIAL_VERIFIED`, `NON_HOSTING_UNKNOWN`, `SUSPECT_ISP`, `HOSTING`, `DOWN`). Never reduce unknown local ISPs to false failures.
+3. **L3 — Manual Deep Audit (on demand only)**: Run [`xykt/IPQuality`](https://github.com/xykt/IPQuality) when onboarding a new exit or investigating a suspect IP. **Do not** run heavy audit scripts inside frequent cron/systemd loops.
+
+## 2. Multi-Source Screening & Risk Tiers
 
 A candidate exit passes only when **all available gates** agree:
 
 1. **Post-connect Geo Match** (mandatory for Route B): Verify actual exit country *through the tunnel*. Never trust API country labels.
-2. **Non-Hosting Check**: `ip-api` (or equivalent) must report `hosting=false`. Reject obvious cloud/datacenter ASNs immediately to save API quota.
+2. **Non-Hosting + ASN Check**: `ip-api` must report `hosting=false`, and residential ASN matches promote the exit to `RESIDENTIAL_VERIFIED`.
 3. **Purity / Risk Cross-Check**: Cross-check IPPure / Scamalytics / IP2Location where available.
 
 | Tier | Suggested Threshold | Intended Use |

@@ -4,7 +4,7 @@ English | [简体中文](./README.zh-CN.md)
 
 **Bring your own VPS. Route only what needs a clean exit through free, tiered landing IPs — with fail-closed leak protection, zero-touch refreshes, and honest limits.**
 
-> Status: **v1.0.0 (Public Release)** — Route A is live-verified on a 1 GB VPS; Route B's official API fetcher and spoofed-label findings are verified; Routes B & C deployment templates are ready to enable on stronger VPS nodes. See [`docs/benchmarks.md`](./docs/benchmarks.md).
+> Status: **v1.1.0 (Public Release)** — Route A is live-verified on a 1 GB VPS; Route B's official API fetcher and spoofed-label findings are verified; adds 3-layer offline ASN verification pyramid (`residential-asn-dataset` / `openasn` / `IPQuality`) and 5-tier exit verdicts. See [`docs/benchmarks.md`](./docs/benchmarks.md).
 
 ---
 

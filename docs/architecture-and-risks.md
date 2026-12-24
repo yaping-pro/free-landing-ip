@@ -34,9 +34,11 @@ Rather than stuffing incompatible backends into one script, each route implement
 - **Route B (`vpngate`)**: Public pool, no account. Goal = **post-connect geo/hosting verification + `min_keep=1`**.
 - **Route C (`proxyip`)**: High-churn public SNI pool. Goal = **dedup + ASN/risk filtering + isolation** inside `CF-Fallback`.
 
-## 5. Honest Risks & Non-Goals
+## 5. Honest Risks, Optional Endgame & Explicit Non-Goals
 
 - Volunteer and public exits **disconnect and drift**. Never promise permanent static IPs.
 - Operator-mediated proxies (Route A) and anonymous relays (Route B/C) are **not** suitable for banking, critical payment accounts, or highly sensitive private communications.
 - Route C is **never** allowed as the sole exit for sensitive logins.
+- **Avoid public anonymous proxy lists for accounts**: Lists like `monosans/proxy-list` are useful for anonymous scraping research only — **never** wire them into AI / X / Google / login exit groups due to MITM and dirty-IP risk.
+- **Optional self-hosted endgame**: If you have a trusted friend or relative overseas who consents to sharing their home broadband, [`wookoinc/residential-egress`](https://github.com/wookoinc/residential-egress) (MIT) provides a fully controlled, zero-drift residential egress.
 - Multi-account farming on free tiers carries ban risk; stay within normal personal usage (1 URnetwork account is sufficient for Route A).
