@@ -31,6 +31,14 @@
    - Meanwhile, top `JP` candidates resolved to real Japanese consumer broadband ISPs (`Sony Network Communications`, `KDDI`, all `hosting=False`).
    - Takeaway: Never rely on a single target country on Route B, and **never** skip post-connect geo + `hosting=false` verification.
 
+5. **Control-Plane / Data-Plane Split & 4-Step Gate Live Upgrade (2026-12-25, anonymized)**:
+   - Default unpinned URnetwork pool (13 patrol samples over ~2 hours): `HOSTING=46%`, `SUSPECT_ISP=15%`, `DOWN=15%`, `NON_HOSTING_UNKNOWN=8%`, `RESIDENTIAL_VERIFIED=15%`.
+   - **False-clean catch**: An offline-ASN-whitelisted exit (`AS6079`, `hosting=False`, `78.105.x.x`) passed basic checks yet scored **`IPPure fraudScore=85`, `isBroadcast=true`, `ip-api proxy=true`** (UK IP broadcast to US).
+   - **After upgrading to the URNode-inspired 4-step gate** (`IPPure` first → `isBroadcast=false` + `fraudScore<=25` → `ip-api proxy=false & hosting=false` → `10s` stability recheck) and prioritizing consumer cities (`New York` > `Ashburn`):
+     - Hit on **probe #1**: `US / New York City`, `AS12271` (`Charter Communications LLC`), **`fraudScore=5`**, `isResidential=true`, `isBroadcast=false`, `hosting=false`, `proxy=false`, `stable_10s=true`, `98.15.x.x`.
+     - Live `generate_204` latency improved from `1.33s–1.52s` down to **`0.62s`**.
+   - **Measurement-glitch outage lesson**: A single transient `ippure_unreachable` timeout tore down a healthy live exit and left the proxy empty (`504 Gateway Timeout`). Fixed with **2x `generate_204` check before rejecting**, **2-strike hysteresis**, and **auto-restore of the previous `pinned_provider_id` on `NO_CLEAN_WINNER`**.
+
 ## Reproduce With `doctor.py`
 
 ```bash
