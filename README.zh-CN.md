@@ -88,5 +88,6 @@ python3 automation/doctor.py --redact
 - [MIT License](./LICENSE)
 - 上游方法论致谢（两仓库均为 MIT 许可）：
   - [`Jonnyhlkw/free-home-line`](https://github.com/Jonnyhlkw/free-home-line) — URnetwork 出口筛选、分级纯净门禁与 Fail-Closed 订阅纪律。
+  - [`erick-hj010/vpngate-auto-sub`](https://github.com/erick-hj010/vpngate-auto-sub) — 自动化 JP/KR VPN Gate 收割、危险 OpenVPN 指令过滤与质量分档（路线 B 标杆参考）。
   - [`free-dam-man/homeline-residential-exit-skill`](https://github.com/free-dam-man/homeline-residential-exit-skill) — VPN Gate 热备池、连后验国门禁与 VPS 非侵入接入思路。
   - [`@404jsh`](https://x.com/404jsh) — 异构出口池化与 Xray `freedom redirect` + ProxyIP 公开总结。

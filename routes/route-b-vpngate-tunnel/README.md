@@ -32,5 +32,6 @@ python3 automation/doctor.py --redact
 - [`fetch-vpngate.py`](./fetch-vpngate.py) — Stdlib-only official VPN Gate API candidate fetcher (`--dry-run` supported).
 - [`docker-compose.example.yml`](./docker-compose.example.yml) — Minimal loopback-only container skeleton with memory cap.
 
-## Upstream Reference
+## Upstream References
+- **Recommended full-featured toolchain (JP/KR)**: [`erick-hj010/vpngate-auto-sub`](https://github.com/erick-hj010/vpngate-auto-sub) (MIT, v0.8.0+) — automated VPN Gate harvesting, dangerous OpenVPN directive filtering, `--quality clean|balanced|fast` tiers, and optional read-only web console (`console.py`). Requires Mihomo `>= 1.19.34` for direct OpenVPN subscription mode.
 - Hot-standby pool & post-connect geo gate: [`free-dam-man/homeline-residential-exit-skill`](https://github.com/free-dam-man/homeline-residential-exit-skill) (MIT)

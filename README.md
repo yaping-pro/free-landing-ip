@@ -88,5 +88,6 @@ See:
 - [MIT License](./LICENSE)
 - Methodology credits (both upstream repositories are MIT-licensed):
   - [`Jonnyhlkw/free-home-line`](https://github.com/Jonnyhlkw/free-home-line) — URnetwork residential exit screening, tiered purity gates, and fail-closed subscription discipline.
+  - [`erick-hj010/vpngate-auto-sub`](https://github.com/erick-hj010/vpngate-auto-sub) — Automated JP/KR VPN Gate harvesting, dangerous OpenVPN directive filtering, and quality tiering (Route B benchmark).
   - [`free-dam-man/homeline-residential-exit-skill`](https://github.com/free-dam-man/homeline-residential-exit-skill) — VPN Gate hot-standby pool, post-connect geo gate, and non-invasive VPS integration.
   - [`@404jsh`](https://x.com/404jsh) — Public synthesis of heterogeneous exit pooling and Xray `freedom redirect` + ProxyIP routing.
