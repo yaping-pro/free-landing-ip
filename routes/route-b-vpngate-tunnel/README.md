@@ -12,9 +12,11 @@
 ## Key Limits & Gotchas
 1. **Pool labels can lie**: Never trust the API's country tag alone. Always probe the exit IP **after** connecting through the tunnel and discard mismatches or `hosting=true`.
 2. **Small-country scarcity**: Pools for UK/HK frequently have `0–1` healthy nodes. Always enforce `min_keep=1` so a transient check failure does not wipe your only live node.
-3. **Congestion & drift**: Public nodes are shared by many users; expect variable bandwidth and occasional disconnects. Use `url-test` (~10s) inside the hot-standby pool and `fallback` (~8s, `expected-status: 204`) at the country level.
-4. **Loopback only**: Bind the local SOCKS5 anchor strictly to `127.0.0.1` (`127.0.0.1:18082`). Never expose it to `0.0.0.0`.
-5. **Memory guard on 1 GB VPS**: Cap container memory (`mem_limit: 256m`). If your VPS already runs DERP/Hy2 with tight RAM, prefer `lite` (Route A) first.
+3. **Use sticky `fallback`, NOT `url-test`**: `url-test` with a small `tolerance` races nodes every minute and causes unnecessary IP drift on healthy exits. Use `type: fallback` (`interval: 120`, `expected-status: 204`) after ranking candidates by `IPPure` (`isResidential=true`, `isBroadcast=false`, lowest `fraudScore`, preserving `0`).
+4. **Bypass host `fake-ip` DNS**: When running inside a Docker gateway on a host with Clash/Mihomo `fake-ip` (`198.18.0.0/15`), route container DNS explicitly via DoH over the upstream dialer (e.g. `https://1.1.1.1/dns-query#upstream`).
+5. **Production hardening for auto-refresh**: Use `fcntl.flock` to prevent overlapping runs, a measurement-glitch gate (skip overwriting live config when `IPPure` hit rate `< 30%`), and SHA256 content-hash idempotency (skip `docker restart` when config is unchanged).
+6. **Loopback / private overlay only**: Bind the local SOCKS/mixed anchor strictly to `127.0.0.1` (and private overlay if used by a remote entry VPS). Never expose it to `0.0.0.0`.
+7. **Memory guard on 1 GB VPS**: Cap container memory (`mem_limit: 256m`; measured `~24 MiB` RSS idle on `metacubex/mihomo:latest` `v1.19.36`). If your VPS already runs DERP/Hy2 with tight RAM, offload the Docker gateway to a separate control-plane node.
 
 ## Quick Enable (on VPS with Docker / ≥1 GB RAM)
 ```bash

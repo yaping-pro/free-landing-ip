@@ -39,6 +39,14 @@
      - Live `generate_204` latency improved from `1.33s–1.52s` down to **`0.62s`**.
    - **Measurement-glitch outage lesson**: A single transient `ippure_unreachable` timeout tore down a healthy live exit and left the proxy empty (`504 Gateway Timeout`). Fixed with **2x `generate_204` check before rejecting**, **2-strike hysteresis**, and **auto-restore of the previous `pinned_provider_id` on `NO_CLEAN_WINNER`**.
 
+6. **Route B Docker Gateway + Sticky `IPPure` Ranking Live Results (2026-12-27, anonymized)**:
+   - Offloaded `metacubex/mihomo:latest` (`v1.19.36`, `mem_limit: 256m`) onto a secondary Linux node (**actual usage: `24.23 MiB` RAM / `1.50%` CPU**).
+   - Upstream coarse screening (`vpngate-auto-sub`): `82` candidates (`JP=45`, `KR=37`) → `46` proxy-flagged removed → **`31` clean nodes (`JP=15`, `KR=16`)** in `1.57s`.
+   - After adding an ephemeral-container **`IPPure` ranking pass** + switching `JP-POOL` / `KR-POOL` from `url-test` to sticky **`fallback` (`interval: 120`)** + SHA256 content-hash idempotency:
+     - **JP #1 sticky exit**: `AS4713` (`Open Computer Network`), **`fraudScore=0`**, `isResidential=true`, `isBroadcast=false`, `153.137.x.x` (`1.01s` overlay-direct / `3.36s` via public VPS entry).
+     - **KR #1 sticky exit**: `AS4766` (`Korea Telecom`), **`fraudScore=1`**, `isResidential=true`, `isBroadcast=false`, `14.48.x.x`.
+   - **Idempotency verification**: Re-running with unchanged config returned `NO_CHANGE_SKIP_RESTART` with identical container `StartedAt` timestamp (zero dropped connections).
+
 ## Reproduce With `doctor.py`
 
 ```bash
