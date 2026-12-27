@@ -2,92 +2,88 @@
 
 [English](./README.md) | 简体中文
 
-**已有 VPS 的情况下，零成本接入分级免费落地 IP：省心自动更新、Fail-Closed 断线防漏、低内存常驻、绝不侵入你原有的入口与订阅。**
+**已有 VPS 的情况下，不用折腾 3 套仓库、也不怕漏出机房 IP：原订阅链接不变，零成本接入美 / 日 / 韩真家宽落地出口。**
 
-> 当前状态：**v1.1.0（Public 正式发布）** — 路线 A 已在 `1 GB` VPS 实测通过；路线 B 官方 API 拉取与假标签反例已实测记录；新增 3 层离线 ASN 验真金字塔（`residential-asn-dataset` / `openasn` / `IPQuality`）与 5 档出口状态契约。详见 [`docs/benchmarks.md`](./docs/benchmarks.md)。
+> 当前状态：**v1.2.0（Public 正式发布）** — 控制面/数据面分离、`IPPure` 四步门禁、粘性 `fallback`、SHA256 幂等重启与 CI Fail-Closed 断言均已实测通过。以下数据均已脱敏（`--redact`）。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/architecture-dark.svg">
+  <img alt="free-landing-ip v1.2.0 架构图" src="./docs/assets/architecture-light.svg" width="100%">
+</picture>
+
+---
+
+## 实测脱敏战果（`2026-12-27`）
+
+| 出口 | 路线 | ASN / 运营商 | **`IPPure` 欺诈分** | 真家宽 / 广播 | 占用 / 延迟 |
+|---|---|---|---|---|---|
+| 日常流量 | VPS 直出 | 机房 | `51` | `false` / `false` | **`0.085s`**（`204`） |
+| **🇺🇸 美国** | 路线 A（URnetwork） | `AS12271` Charter Communications | **`5`** | **`true` / `false`** | `0.62s`（`204`），额外内核 `0 MB` |
+| **🇯🇵 日本** | 路线 B（VPN Gate） | `AS4713` NTT OCN | **`0`（满分）** | **`true` / `false`** | 内网直连 `1.01s` / 公网 `3.36s` |
+| **🇰🇷 韩国** | 路线 B（VPN Gate） | `AS4766` Korea Telecom (KT) | **`1`** | **`true` / `false`** | 容器总内存 **`24.23 MiB`**（JP+KR） |
+
+*(幂等验收：配置无变化时日志输出 `NO_CHANGE_SKIP_RESTART`，容器 `StartedAt` 不变、零断连。详见 [`docs/benchmarks.md`](./docs/benchmarks.md)。)*
+
+---
+
+## 生态定位与竞品对比
+
+| 项目 | 最适合谁 | 核心差异 |
+|---|---|---|
+| [`Jonnyhlkw/free-home-line`](https://github.com/Jonnyhlkw/free-home-line) | 没有 VPS 的 0 预算玩家 | 免费 PaaS 中转 + URnetwork 多账号抽卡 |
+| [`erick-hj010/vpngate-auto-sub`](https://github.com/erick-hj010/vpngate-auto-sub) | 专攻日韩 VPN Gate 收割 | 最成熟的粗筛与 OpenVPN 危险指令过滤 |
+| [`0xkaka/home-egress-skill`](https://github.com/0xkaka/home-egress-skill) | 需要独立出口体检 CLI | 零依赖 `check-ip` 与漂移账本 |
+| **`free-landing-ip`（本仓）** | **已有 VPS 的开发者** | **原订阅不变、三路线统一编排、控制/数据面分离、`IPPure` 排位、粘性 `fallback`、CI Fail-Closed 门禁** |
 
 ---
 
 ## 推荐分流逻辑
 
-保留你现有的 VPS 入口（Hy2 / VLESS / Reality）、证书和客户端订阅不动，只挂载本机回环出口（`127.0.0.1:<port>`）并按风险分级分流：
+保留你现有的 VPS 入口、TLS 证书与客户端订阅 URL，仅通过独立 UUID / 本机回环锚点（`127.0.0.1:<port>`）按风险分级分流：
 
-```text
-你的设备 ──▶ 你的 VPS（现有入口：Hy2 / VLESS / Reality）
-              ├── 日常流量                   ──▶ VPS 直出（速度优先）
-              ├── AI / X / Google / 注册验证 ──▶ 路线 A（URnetwork，1 个账号够用）
-              │                                  或 路线 B（志愿者隧道，全网通）
-              │                                  └─ 全挂时 REJECT（fail-closed，绝不漏 VPS 机房 IP）
-              └── CF 系高风控盾大量备用       ──▶ 路线 C（Xray + ProxyIP 小池）
-                                                 └─ 绝不作为敏感登录的唯一出口
+- **日常流量** → 你的 VPS 直出（**速度优先**，实测 `0.085s`）
+- **AI / X / Google / 注册验证** → **路线 A**（URnetwork，1 个免费账号 = `30 GiB/天`）或 **路线 B**（VPN Gate 日韩粘性 `fallback` 池），全挂时 **`REJECT`**（绝不漏机房 IP）
+- **只针对 CF 系盾需要大量备用** → 再补一小池 **路线 C**（`Xray + ProxyIP`），**别把它当敏感登录的唯一出口**
+
+---
+
+## 30 秒免环境 Demo
+
+克隆后无需任何凭据或改动 VPS，直接跑通离线门禁与只读预览：
+
+```bash
+git clone https://github.com/yaping-pro/free-landing-ip.git
+cd free-landing-ip
+python3 automation/verify-fail-closed.py && python3 routes/route-b-vpngate-tunnel/fetch-vpngate.py --dry-run --countries US,JP,KR
 ```
 
-- **日常流量** → 你的 VPS 直出（**速度优先**）
-- **AI / X / Google / 注册验证** → **路线 A（URnetwork，1 个账号够用）** 或 **路线 B（志愿者隧道）**，全网通用且省心
-- **只针对 CF 系盾需要大量备用** → 再补一小池 **路线 C（Xray + ProxyIP）**，**别把它当敏感登录的唯一出口**
+完整上手：
+
+```bash
+bash install.sh --dry-run              # 仅预览
+bash install.sh --profile lite         # lite | standard | full
+python3 automation/doctor.py --redact  # 只读出口与内存体检
+```
 
 ---
 
 ## 三条可插拔出口路线
 
-| 路线 | 实现原理 | 适合场景 | 核心限制 / 边界 | 状态 | 最近核实 |
-|---|---|---|---|---|---|
-| **[路线 A](./routes/route-a-urnetwork/)** | URnetwork 免费档 HTTPS CONNECT 托管代理 | AI / X / Google / 注册验证、低配小鸡首选（`lite`） | **30 GiB/天**（UTC `00:00` 刷新不结转）；**1 账号同时仅 1 条活出口**；经 Operator 终结 TLS；端口非固定 `443`（实测如 `7119`） | `Live Verified` | `2026-12-23` |
-| **[路线 B](./routes/route-b-vpngate-tunnel/)** | VPN Gate 志愿者 OpenVPN 隧道 + 连后验国门禁 | 全网通、免注册额外账号（`standard`，适合有 Docker / ≥1G VPS） | 公共池拥挤、英国/香港等小池常缺节点；**必须连上后实测验国与剔除机房** | `Ready · Pending Live Test` | `2026-12-23` |
-| **[路线 C](./routes/route-c-xray-proxyip/)** | 公开 ProxyIP 池 + Xray `freedom redirect` | CF 系高风控站大池冗余备用（`full`，轻量 Xray sidecar） | **仅 TLS SNI 转发（Mihomo 握不上手，须用 Xray）**；公开节点安全性不可控 | `Ready · Experimental` | `2026-12-23` |
-
----
-
-## 设计亮点
-
-1. **单核优先、低内存友好**：专为已有服务的 `512MB–1GB` VPS 设计。路线 A **零额外代理内核**；只有启用路线 C 时才拉起轻量 `xray` sidecar。
-2. **零侵入挂载**：不改写你的生产订阅、不抢占你原有端口与证书，只提供 `127.0.0.1` 出口锚点与可直接复制/引入的 `sing-box` / `mihomo` 片段。
-3. **真正的 Fail-Closed**：敏感组末项强制 `REJECT`（严禁 `DIRECT`/机房回落），域名强制远端解析，并默认拦截 `UDP:443`（QUIC）防止静默漏直出。
-4. **Adapter 解耦自动更新**：路线 A（稳现役 + 掉线重绑）、路线 B（`min_keep=1` 保护）、路线 C（去重 + 风险门禁）各自独立生命周期，不硬揉一团脚本。
-5. **30 秒只读体检 `doctor.py`**：一键查看三组出站状态、ASN/是否机房、内存占用，自带 `--redact` 自动打码方便提 Issue 与晒基准。
-
----
-
-## 快速开始
-
-```bash
-git clone https://github.com/<your-username>/free-landing-ip.git
-cd free-landing-ip
-
-# 1. 只读预览（不安装、不改动系统）
-bash install.sh --dry-run
-
-# 2. 按内存与需求初始化本地配置与 systemd 模板（lite | standard | full）
-bash install.sh --profile lite
-
-# 3. 校验分流模板是否严格满足 Fail-Closed 门禁
-python3 automation/verify-fail-closed.py
-
-# 4. 只读体检（加 --redact 可安全脱敏输出）
-python3 automation/doctor.py --redact
-```
-
-延伸阅读：
-- [`docs/architecture-and-risks.md`](./docs/architecture-and-risks.md) — 架构、内存分档、隐私边界与禁用场景
-- [`docs/selection-gates.md`](./docs/selection-gates.md) — 出口准入门禁、0 分防误杀与测量纪律
-- [`docs/benchmarks.md`](./docs/benchmarks.md) — 脱敏实测基准表（待压测完成后填充）
-- [`templates/`](./templates/) — `sing-box` 与 `mihomo` 分流模板骨架
+| 路线 | 实现原理 | 适合场景 | 核心限制 / 边界 | 状态 |
+|---|---|---|---|---|
+| **[路线 A](./routes/route-a-urnetwork/)** | URnetwork 免费 HTTPS 托管代理 | 美国家宽、低配小鸡首选（`lite`） | **`30 GiB/天`**（UTC `00:00` 刷新）；**1 账号同时 1 活出口**；经 Operator 终结 TLS；非 `443` 端口（如 `7119`） | `Live Verified` |
+| **[路线 B](./routes/route-b-vpngate-tunnel/)** | VPN Gate OpenVPN + Mihomo `v1.19.36` | 日韩粘性 `fallback` 池 | 宿主机有 `fake-ip` 时 DNS 须走 `#upstream` DoH；**连后必须实测验国** | `Live Verified` |
+| **[路线 C](./routes/route-c-xray-proxyip/)** | ProxyIP 池 + Xray `freedom redirect` | CF 系盾备用池（`full`） | **仅 TLS SNI 转发（须用 Xray，非 Mihomo）**；公开节点安全性不可控 | `Ready · Experimental` |
 
 ---
 
 ## 诚实边界与不做什么
 
-- 志愿者与公开出口**一定会掉线、会漂移**。本项目优化的是**快发现、稳切换、断线不漏真实 IP**，而非承诺永久静态家宽 IP。
-- **不要**把共享/公开出口用于重要支付、银行风控、高敏感通信或要求 IP 长期固定不变的核心业务。
-- 本仓库**不提供**账号、节点、订阅或免费 PaaS 中转教程。
-
----
+- 志愿者与公开出口**一定会掉线、会漂移**。本项目优化的是**粘性稳定、快发现、零断连幂等与断线防漏**，不承诺永久静态家宽 IP。
+- **不要**把共享/公开出口用于重要支付、银行风控或高敏感通信。
+- 本仓库**不提供**账号、节点或现成订阅。
 
 ## 致谢与许可
 
 - [MIT License](./LICENSE)
-- 上游方法论致谢（两仓库均为 MIT 许可）：
-  - [`Jonnyhlkw/free-home-line`](https://github.com/Jonnyhlkw/free-home-line) — URnetwork 出口筛选、分级纯净门禁与 Fail-Closed 订阅纪律。
-  - [`erick-hj010/vpngate-auto-sub`](https://github.com/erick-hj010/vpngate-auto-sub) — 自动化 JP/KR VPN Gate 收割、危险 OpenVPN 指令过滤与质量分档（路线 B 标杆参考）。
-  - [`free-dam-man/homeline-residential-exit-skill`](https://github.com/free-dam-man/homeline-residential-exit-skill) — VPN Gate 热备池、连后验国门禁与 VPS 非侵入接入思路。
-  - [`@404jsh`](https://x.com/404jsh) — 异构出口池化与 Xray `freedom redirect` + ProxyIP 公开总结。
+- 上游方法论致谢（均为 MIT 许可）：[`Jonnyhlkw/free-home-line`](https://github.com/Jonnyhlkw/free-home-line)、[`erick-hj010/vpngate-auto-sub`](https://github.com/erick-hj010/vpngate-auto-sub)、[`free-dam-man/homeline-residential-exit-skill`](https://github.com/free-dam-man/homeline-residential-exit-skill)、[`0xkaka/home-egress-skill`](https://github.com/0xkaka/home-egress-skill) 与 [`@404jsh`](https://x.com/404jsh)。
