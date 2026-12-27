@@ -73,7 +73,7 @@ python3 automation/doctor.py --redact  # read-only egress & RAM report
 |---|---|---|---|---|
 | **[Route A](./routes/route-a-urnetwork/)** | URnetwork free hosted HTTPS proxy | US residential, low-RAM VPS (`lite`) | **30 GiB/day** (UTC 00:00 reset); **1 active exit/account**; operator-terminated TLS; non-`443` port (`7119`) | `Live Verified` |
 | **[Route B](./routes/route-b-vpngate-tunnel/)** | VPN Gate OpenVPN + Mihomo `v1.19.36` | JP/KR sticky `fallback` pools | Needs `dialer-proxy` & `#upstream` DoH behind `fake-ip`; **always verify post-connect** | `Live Verified` |
-| **[Route C](./routes/route-c-xray-proxyip/)** | ProxyIP pool + Xray `freedom redirect` | CF-class fallback pool (`full`) | **TLS SNI relay only** (requires Xray, not Mihomo); untrusted public nodes | `Ready · Experimental` |
+| **[Route C](./routes/route-c-xray-proxyip/)** | ProxyIP pool + Xray `freedom redirect` | CF-class fallback pool (`full`, **`5.29 MiB` RAM**) | **TLS SNI relay only** (CF `0.73–1.37s`, non-CF `CODE:000`); untrusted public nodes | `Live Verified (CF-Only)` |
 
 ---
 

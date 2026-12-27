@@ -47,6 +47,11 @@
      - **KR #1 sticky exit**: `AS4766` (`Korea Telecom`), **`fraudScore=1`**, `isResidential=true`, `isBroadcast=false`, `14.48.x.x`.
    - **Idempotency verification**: Re-running with unchanged config returned `NO_CHANGE_SKIP_RESTART` with identical container `StartedAt` timestamp (zero dropped connections).
 
+7. **Route C (`Xray 26.12.22` `freedom redirect` + ProxyIP) Live Test (2026-12-27, anonymized)**:
+   - Tested `12` candidates from a US Anycast pool: **`11 / 12` hit `loc=US, colo=LAX` in `0.73s – 1.37s`**.
+   - **Strict CF-only proof**: `www.cloudflare.com/cdn-cgi/trace` succeeded (`0.97s`), while non-CF `www.gstatic.com/generate_204` returned **`CODE:000`**.
+   - **Sidecar footprint**: `teddysun/xray:latest` (`mem_limit: 64m`) used only **`5.29 MiB` RAM / `0.00%` CPU** idle (bound strictly to loopback + private overlay `:18083`).
+
 ## Reproduce With `doctor.py`
 
 ```bash

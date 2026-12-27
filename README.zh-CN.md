@@ -73,7 +73,7 @@ python3 automation/doctor.py --redact  # 只读出口与内存体检
 |---|---|---|---|---|
 | **[路线 A](./routes/route-a-urnetwork/)** | URnetwork 免费 HTTPS 托管代理 | 美国家宽、低配小鸡首选（`lite`） | **`30 GiB/天`**（UTC `00:00` 刷新）；**1 账号同时 1 活出口**；经 Operator 终结 TLS；非 `443` 端口（如 `7119`） | `Live Verified` |
 | **[路线 B](./routes/route-b-vpngate-tunnel/)** | VPN Gate OpenVPN + Mihomo `v1.19.36` | 日韩粘性 `fallback` 池 | 宿主机有 `fake-ip` 时 DNS 须走 `#upstream` DoH；**连后必须实测验国** | `Live Verified` |
-| **[路线 C](./routes/route-c-xray-proxyip/)** | ProxyIP 池 + Xray `freedom redirect` | CF 系盾备用池（`full`） | **仅 TLS SNI 转发（须用 Xray，非 Mihomo）**；公开节点安全性不可控 | `Ready · Experimental` |
+| **[路线 C](./routes/route-c-xray-proxyip/)** | ProxyIP 池 + Xray `freedom redirect` | CF 系盾备用池（`full`，**`5.29 MiB` 内存**） | **仅 TLS SNI 转发（CF `0.73–1.37s`，非 CF `CODE:000`）**；公开节点安全性不可控 | `Live Verified (CF-Only)` |
 
 ---
 

@@ -1,8 +1,13 @@
 # Route C — ProxyIP Pool + Xray `freedom redirect`
 
-- **Status**: `Experimental` | **Last Verified**: `2026-12-23`
-- **Recommended Profile**: `full` (only start Xray sidecar when Route C is enabled)
+- **Status**: `Live Verified (CF-Only)` | **Last Verified**: `2026-12-27`
+- **Recommended Profile**: `full` (only start Xray sidecar when Route C is enabled; measured **`5.29 MiB` RAM**)
 - **Role**: **Cloudflare-shielded fallback pool ONLY** — **NEVER** use as the sole exit for sensitive logins.
+
+## Live Verification Findings (`2026-12-27`)
+- **CF-fronted target (`www.cloudflare.com/cdn-cgi/trace`)**: `11 / 12` US pool candidates passed with `loc=US, colo=LAX` in **`0.73s – 1.37s`**.
+- **Non-CF target (`www.gstatic.com/generate_204`)**: **`CODE:000` (fails)** — proves live that `freedom redirect` is strictly a TLS SNI relay for CF-class domains, **not** full-web.
+- **Anti-Fake-IP screening tip**: Screen candidates using real TLS handshakes + `cdn-cgi/trace` (`loc`/`colo`), never plain TCP `connect()`, and use HTTPDNS if fetching candidate pools behind a broken TUN/Fake-IP interface.
 
 ## Why Use It
 - Public ProxyIP pools offer dozens of redundant endpoints per ISP/country.
