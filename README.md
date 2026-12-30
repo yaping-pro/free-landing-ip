@@ -47,6 +47,12 @@ Keep your existing VPS entry, TLS certificates, and client subscription untouche
 
 ---
 
+## No VPS Yet?
+
+A small free-tier instance (such as a **Google Cloud Always Free `e2-micro`** class node) is enough to run the **`lite` profile** (Route A + static Route B sidecar without Docker). Account setup and billing verification are self-managed — search official docs or guides on X, and watch free-tier egress quotas carefully.
+
+---
+
 ## 30-Second Zero-Env Demo
 
 Clone and run the offline assertions + dry-run preview with **no credentials or VPS changes**:
