@@ -52,6 +52,15 @@
    - **Strict CF-only proof**: `www.cloudflare.com/cdn-cgi/trace` succeeded (`0.97s`), while non-CF `www.gstatic.com/generate_204` returned **`CODE:000`**.
    - **Sidecar footprint**: `teddysun/xray:latest` (`mem_limit: 64m`) used only **`5.29 MiB` RAM / `0.00%` CPU** idle (bound strictly to loopback + private overlay `:18083`).
 
+8. **SRE Lesson — Control Plane vs Data Plane (2026-12-30, anonymized)**:
+   - **What broke**: Running Route B's data plane on a secondary home node behind an overlay relay (`DERP`, `286–457ms`, no direct hole-punch) turned public requests into **4x trans-Pacific hops + 2x relay hops**, degrading `JP` to **`16.2s–18.6s`** and causing `KR` **`TLS unexpected eof`**.
+   - **The fix**: Moved Route B's data plane back to the `1 GB` VPS as a **static single `mihomo v1.19.36` binary** (zero Docker, `MemoryHigh=64M`, `MemoryMax=128M`, **`OOMScoreAdjust=300`** protecting core proxy/relay services), trimmed to a **Top-5-per-country** sticky pool pushed from the control plane via SHA256-idempotent atomic updates.
+   - **Before → After (public VLESS end-to-end)**:
+     - **JP**: `16.2s–18.6s` → **`1.90s–2.54s`** (~9x faster), `AS4713 NTT DOCOMO`, **`score=9`**, `res=true`, `bc=false`
+     - **KR**: `TLS EOF` → **`3.45s–4.56s`** (recovered), `AS4766 KT`, **`score=2`**, `res=true`, `bc=false`
+     - **US**: `2.75s–6.06s` → **`3.43s–4.42s`**, `AS12271 Charter`, **`score=3`**, `res=true`, `bc=false`
+   - **Memory cost**: `mihomo` RSS **`50.9 MiB`** (`~295 MB` RAM remaining on the `969 MB` VPS).
+
 ## Reproduce With `doctor.py`
 
 ```bash

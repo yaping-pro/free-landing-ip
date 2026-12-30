@@ -37,6 +37,7 @@ Rather than stuffing incompatible backends into one script, each route implement
 ## 5. Honest Risks, Optional Endgame & Explicit Non-Goals
 
 - Volunteer and public exits **disconnect and drift**. Never promise permanent static IPs.
+- **Keep data plane off home NAT / overlay relays**: Screening/ranking (control plane) can run on a separate home node, but live exit traffic should terminate on the public VPS directly. Use a single static `mihomo` binary (`MemoryMax=128M`, **`OOMScoreAdjust=300`**, Top 5 per country) instead of Docker on `1 GB` VPS nodes so core services stay protected under OOM pressure.
 - Operator-mediated proxies (Route A) and anonymous relays (Route B/C) are **not** suitable for banking, critical payment accounts, or highly sensitive private communications.
 - Route C is **never** allowed as the sole exit for sensitive logins.
 - **Avoid public anonymous proxy lists for accounts**: Lists like `monosans/proxy-list` are useful for anonymous scraping research only — **never** wire them into AI / X / Google / login exit groups due to MITM and dirty-IP risk.
