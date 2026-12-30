@@ -61,6 +61,17 @@
      - **US**: `2.75s–6.06s` → **`3.43s–4.42s`**, `AS12271 Charter`, **`score=3`**, `res=true`, `bc=false`
    - **Memory cost**: `mihomo` RSS **`50.9 MiB`** (`~295 MB` RAM remaining on the `969 MB` VPS).
 
+9. **Dual-Entry + Disjoint-Exit Resilience (`BYO-Airport` + VPS, `2026-12-30`, anonymized)**:
+   - **Goal**: Chain a high-bandwidth third-party subscription (`dialer-proxy`) to clean residential exits while keeping both subscriptions strictly isolated and preventing a single offline volunteer from dropping both JP/KR paths.
+   - **Zero extra process**: Extended the existing single static `mihomo` binary on the `1 GB` VPS from 2 to **4 loopback listeners** (`18084/18085` Primary `#1,#3,#5`; `18086/18087` Secondary ALT `#2,#4`) with a hard `set(primary_ips) & set(alt_ips) == empty` assertion and starvation guard (never borrows `#1` into ALT).
+   - **Memory cost**: **`33.5 MiB`** across all 4 listeners (`30.4 MiB` headroom under `MemoryHigh=64M`, `307 MB` host RAM available).
+   - **Verified disjoint live exits (`IPPure`)**:
+     - `JP-PRI (18084)`: `121.81.x.x`, `AS17511` (`OPTAGE Inc.`), **`score=7`**, `res=true`, `bc=false` (`0.63s`)
+     - `JP-ALT (18086)`: `153.226.x.x`, `AS4713` (`Open Computer Network`), **`score=3`**, `res=true`, `bc=false` (`1.44s`) → **`ASSERT_JP_DISJOINT=True`**
+     - `KR-PRI (18085)`: `121.132.x.x`, `AS4766` (`Korea Telecom`), **`score=2`**, `res=true`, `bc=false` (`1.73s`)
+     - `KR-ALT (18087)`: `221.155.x.x`, `AS4766` (`KT`), **`score=2`**, `res=true`, `bc=false` (`1.58s`) → **`ASSERT_KR_DISJOINT=True`**
+   - **Client safety**: Profile-scoped JS Extend Script (`templates/mihomo/byo-airport-extend.example.js`), verified loop-free (`front_group` untouched) and fail-closed (`REJECT` only, no direct airport fallback).
+
 ## Reproduce With `doctor.py`
 
 ```bash

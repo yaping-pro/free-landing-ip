@@ -45,6 +45,14 @@ Keep your existing VPS entry, TLS certificates, and client subscription untouche
 - **AI / X / Google / Signup & verification** → **Route A** (URnetwork, 1 free account = 30 GiB/day) or **Route B** (VPN Gate JP/KR sticky `fallback` pool). Fail-closed: `REJECT` when all exits fail.
 - **Extra redundancy for Cloudflare-shielded sites** → Small **Route C** pool (`Xray + ProxyIP`, TLS SNI only), **never as the sole exit for sensitive logins**.
 
+### New Use Case: BYO-Airport Chaining & Disjoint-Exit Resilience
+
+Already paying for a fast, cheap subscription with noisy datacenter exits? Keep **both** subscriptions untouched and attach a Profile-scoped Mihomo JS Extend Script ([`templates/mihomo/byo-airport-extend.example.js`](./templates/mihomo/byo-airport-extend.example.js)) using `dialer-proxy`:
+
+- **Disjoint JP/KR pools (no single-volunteer outage)**: Slice the control plane's Top 5 into **Primary (`#1, #3, #5`)** for your VPS subscription and **ALT (`#2, #4`)** for dedicated UUIDs chained through your other subscription — verified live on a single `33.5 MiB` `mihomo` process (`ASSERT_JP_DISJOINT=True`, `ASSERT_KR_DISJOINT=True`, `IPPure 2–7`).
+- **Loop-free & fail-closed**: Never insert the clean-exit group back into the front-hop selector; keep `REJECT` inside the landing group so outages never silently leak noisy IPs.
+- **Honest limit**: A single free URnetwork account still allows only `1` active US exit (dual-entry resilience, shared US IP unless you add a second account). Also verify your front-hop allows non-`443` ports (e.g. `7143`) and `4443`.
+
 ---
 
 ## No VPS Yet?

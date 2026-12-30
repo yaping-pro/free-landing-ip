@@ -45,6 +45,14 @@
 - **AI / X / Google / 注册验证** → **路线 A**（URnetwork，1 个免费账号 = `30 GiB/天`）或 **路线 B**（VPN Gate 日韩粘性 `fallback` 池），全挂时 **`REJECT`**（绝不漏机房 IP）
 - **只针对 CF 系盾需要大量备用** → 再补一小池 **路线 C**（`Xray + ProxyIP`），**别把它当敏感登录的唯一出口**
 
+### 新应用场景：便宜机场前置 + 互斥双活落地
+
+手里已经有带宽不错的便宜订阅、但落地 IP 太脏？不用改任何原订阅，只需给第三方订阅绑一份 **Profile 级 Mihomo JS 覆写脚本**（[`templates/mihomo/byo-airport-extend.example.js`](./templates/mihomo/byo-airport-extend.example.js)），用 `dialer-proxy` 拼接干净出口：
+
+- **日韩 IP 严格互斥（防单志愿者下线全挂）**：同一控制面 Top 5 按奇偶切分为 **Primary（`#1, #3, #5`）** 供 VPS 原订阅、**ALT（`#2, #4`）** 供独立 UUID 供机场前置链式接入——单 `mihomo` 进程（仅 **`33.5 MiB`**）承载 4 个回环监听，实测 `ASSERT_JP_DISJOINT=True`、`ASSERT_KR_DISJOINT=True`（`IPPure` 欺诈分 `2–7`）。
+- **防回环 & Fail-Closed**：绝不把干净落地组塞回前置 `select` 组（避免自环）；落地组只放 `REJECT` 兜底，不混入机场直出。
+- **诚实边界**：单免费 URnetwork 账号仍受 `1` 活出口限制（US 为入口双活、出口共享，想互斥需第 2 个账号）；接入前请确认前置节点放行非 `443` 端口（如 `7143`）与 `4443`。
+
 ---
 
 ## 还没有 VPS？
