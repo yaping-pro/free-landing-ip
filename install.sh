@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Non-invasive installer for free-landing-ip (v0.1.0 skeleton).
-# Never modifies existing proxy entries, TLS certs, or production subscriptions.
+# Non-invasive XDG config initializer for free-landing-ip.
+# Creates local env/state directories and guides next steps — it does NOT install
+# proxy cores or modify existing VPS entry ports, TLS certs, or subscriptions.
 
 PROFILE="lite"
 DRY_RUN=0
@@ -89,7 +90,8 @@ else
   echo "Preserved existing $CONFIG_DIR/env"
 fi
 
-echo "Next steps:"
+echo "Next steps (blueprints & templates are not auto-deployed):"
 echo "  1. Edit $CONFIG_DIR/env with your own credentials (if enabling Route A)."
-echo "  2. Run: python3 automation/verify-fail-closed.py"
-echo "  3. Run: python3 automation/doctor.py --redact"
+echo "  2. Apply the matching route & template from routes/ and templates/."
+echo "  3. Run: python3 automation/verify-fail-closed.py"
+echo "  4. Run: python3 automation/doctor.py --redact"
