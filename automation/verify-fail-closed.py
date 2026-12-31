@@ -4,14 +4,17 @@
 Ensures:
 1. Sensitive outbound groups end with REJECT / block.
 2. Sensitive outbound groups never contain DIRECT or direct-vps.
-3. Sensitive domains block QUIC (UDP:443) so clients fall back to TCP safely.
-4. No placeholder-free obvious secret patterns leak into template files.
+3. CF-Fallback outbound groups also end with REJECT / block and exclude DIRECT.
+4. Mihomo fallback health-check URL uses an IP literal (no DNS deadlock) and sets expected-status.
+5. Sensitive domains block QUIC (UDP:443) so clients fall back to TCP safely.
 """
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import sys
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,6 +22,56 @@ SINGBOX_TEMPLATE = ROOT / "templates" / "sing-box" / "routing.example.json"
 MIHOMO_TEMPLATE = ROOT / "templates" / "mihomo" / "rules.example.yaml"
 
 FORBIDDEN_IN_SENSITIVE = {"DIRECT", "direct", "direct-vps"}
+
+
+def _extract_mihomo_group(text: str, group_name: str) -> tuple[dict[str, str], list[str]] | None:
+    """Dependency-free extractor for a named block inside Mihomo `proxy-groups:`."""
+    lines = text.splitlines()
+    in_group = False
+    in_proxies_list = False
+    fields: dict[str, str] = {}
+    proxies: list[str] = []
+
+    for raw in lines:
+        stripped = raw.strip()
+        if stripped.startswith("- name:"):
+            if in_group:
+                break
+            val = stripped.split(":", 1)[1].strip().strip('"').strip("'")
+            if val == group_name:
+                in_group = True
+                continue
+        if not in_group:
+            continue
+        if stripped == "rules:" or (raw and not raw.startswith(" ") and stripped.endswith(":")):
+            break
+        if stripped == "proxies:":
+            in_proxies_list = True
+            continue
+        if in_proxies_list:
+            if stripped.startswith("- "):
+                proxies.append(stripped[2:].strip().strip('"').strip("'"))
+                continue
+            if stripped and not stripped.startswith("#"):
+                in_proxies_list = False
+        if ":" in stripped and not stripped.startswith("#"):
+            key, val = stripped.split(":", 1)
+            fields[key.strip()] = val.strip().strip('"').strip("'")
+
+    if not in_group:
+        return None
+    return fields, proxies
+
+
+def _is_ip_literal_url(url: str) -> bool:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    try:
+        ipaddress.ip_address(parsed.hostname)
+        return True
+    except ValueError:
+        return False
 
 
 def check_singbox(path: Path) -> list[str]:
@@ -43,6 +96,9 @@ def check_singbox(path: Path) -> list[str]:
         cf_members = cf_group.get("outbounds", [])
         if not cf_members or cf_members[-1] != "block":
             errors.append(f"{path.name}: 'cf-fallback' must end with 'block', got {cf_members}")
+        cf_leaked = set(cf_members) & FORBIDDEN_IN_SENSITIVE
+        if cf_leaked:
+            errors.append(f"{path.name}: forbidden direct outbound(s) in 'cf-fallback': {sorted(cf_leaked)}")
 
     dns_rules = data.get("dns", {}).get("rules", [])
     if not any(r.get("server") == "dns-sensitive" for r in dns_rules):
@@ -64,41 +120,35 @@ def check_mihomo_yaml(path: Path) -> list[str]:
     errors: list[str] = []
     text = path.read_text(encoding="utf-8")
 
-    if "Sensitive-Clean-Exit" not in text:
+    sensitive = _extract_mihomo_group(text, "Sensitive-Clean-Exit")
+    if sensitive is None:
         return [f"{path.name}: missing proxy group 'Sensitive-Clean-Exit'"]
 
-    # Extract lines in the Sensitive-Clean-Exit block until next group or top-level key
-    lines = text.splitlines()
-    in_sensitive = False
-    proxies: list[str] = []
-    in_proxies_list = False
-    for raw in lines:
-        stripped = raw.strip()
-        if stripped.startswith("- name:"):
-            if in_sensitive:
-                break
-            if "Sensitive-Clean-Exit" in stripped:
-                in_sensitive = True
-                continue
-        if in_sensitive:
-            if stripped == "rules:" or (raw and not raw.startswith(" ") and stripped.endswith(":")):
-                break
-            if stripped == "proxies:":
-                in_proxies_list = True
-                continue
-            if in_proxies_list:
-                if stripped.startswith("- "):
-                    item = stripped[2:].strip().strip('"').strip("'")
-                    proxies.append(item)
-                elif stripped and not stripped.startswith("#"):
-                    in_proxies_list = False
-
+    fields, proxies = sensitive
     if not proxies or proxies[-1] != "REJECT":
         errors.append(f"{path.name}: 'Sensitive-Clean-Exit' must end with REJECT, got {proxies}")
 
     leaked = set(proxies) & FORBIDDEN_IN_SENSITIVE
     if leaked:
         errors.append(f"{path.name}: forbidden direct member(s) in 'Sensitive-Clean-Exit': {sorted(leaked)}")
+
+    if fields.get("type") == "fallback":
+        hc_url = fields.get("url", "")
+        if not _is_ip_literal_url(hc_url):
+            errors.append(
+                f"{path.name}: 'Sensitive-Clean-Exit' health-check URL must use an IP literal to avoid DNS deadlock, got {hc_url!r}"
+            )
+        if not fields.get("expected-status"):
+            errors.append(f"{path.name}: 'Sensitive-Clean-Exit' must set 'expected-status'")
+
+    cf_group = _extract_mihomo_group(text, "CF-Fallback")
+    if cf_group is not None:
+        _, cf_proxies = cf_group
+        if not cf_proxies or cf_proxies[-1] != "REJECT":
+            errors.append(f"{path.name}: 'CF-Fallback' must end with REJECT, got {cf_proxies}")
+        cf_leaked = set(cf_proxies) & FORBIDDEN_IN_SENSITIVE
+        if cf_leaked:
+            errors.append(f"{path.name}: forbidden direct member(s) in 'CF-Fallback': {sorted(cf_leaked)}")
 
     if "((NETWORK,UDP),(DST-PORT,443)" not in text or ",REJECT" not in text:
         errors.append(f"{path.name}: missing UDP:443 (QUIC) REJECT rule for sensitive domains")
@@ -120,7 +170,7 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
-    print("PASS: all templates satisfy fail-closed, DNS isolation, and QUIC block gates.")
+    print("PASS: all templates satisfy fail-closed, DNS isolation, health-check IP literal, and QUIC block gates.")
     return 0
 
 

@@ -24,7 +24,10 @@ jobs:
           python3 -m json.tool routes/route-c-xray-proxyip/xray-proxyip.example.json > /dev/null
 
       - name: Compile Python scripts
-        run: python3 -m py_compile automation/*.py routes/route-b-vpngate-tunnel/*.py
+        run: python3 -m py_compile automation/*.py routes/route-b-vpngate-tunnel/*.py tests/*.py
+
+      - name: Run offline unit tests
+        run: python3 -B -m unittest discover -s tests -v
 
       - name: Check bash syntax
         run: |
