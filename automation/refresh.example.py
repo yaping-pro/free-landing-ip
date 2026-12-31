@@ -127,6 +127,36 @@ def classify_exit(
     return "NON_HOSTING_UNKNOWN"
 
 
+def evaluate_exit_gate(
+    l1_verdict: ExitVerdict,
+    l2_risk_verdict: Literal["CLEAN", "TAINTED", "UNKNOWN"],
+    circuit_open: bool = False,
+    tier: Literal["tier0", "tier1", "tier2"] = "tier1",
+) -> tuple[Literal["KEEP", "SWITCH", "FAIL_CLOSED"], str]:
+    """Combine L1 ASN classification, L2 3-state risk verdict, and circuit state.
+
+    - Tier 0 (high-value accounts): fail-closed on TAINTED or circuit_open.
+    - Tier 1 (daily AI/X/Google): switch on TAINTED unless circuit breaker is open;
+      never drop a live exit solely on L2 UNKNOWN.
+    - Tier 2 (disposable browsing): keep any reachable non-DOWN exit.
+    """
+    if l1_verdict == "DOWN":
+        return ("FAIL_CLOSED" if tier == "tier0" else "SWITCH"), "l1_down"
+    if tier == "tier2":
+        return "KEEP", "tier2_best_effort"
+    if l1_verdict == "HOSTING":
+        if circuit_open:
+            return ("FAIL_CLOSED" if tier == "tier0" else "KEEP"), "hosting_but_circuit_open"
+        return ("FAIL_CLOSED" if tier == "tier0" else "SWITCH"), "l1_hosting"
+    if l2_risk_verdict == "TAINTED":
+        if circuit_open:
+            return ("FAIL_CLOSED" if tier == "tier0" else "KEEP"), "tainted_but_circuit_open"
+        return ("FAIL_CLOSED" if tier == "tier0" else "SWITCH"), "l2_tainted"
+    if l2_risk_verdict == "UNKNOWN":
+        return "KEEP", "l2_unknown_keep_live_exit"
+    return "KEEP", "clean"
+
+
 @dataclasses.dataclass
 class ExitStatus:
     adapter: str

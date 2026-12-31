@@ -22,7 +22,27 @@ A candidate exit passes only when **all available gates** agree:
 | `standard` | Risk score `≤ 20`, non-hosting | AI / X / Google daily account use |
 | `fallback` | Risk score `≤ 35`, non-hosting | Temporary backup (never replace `preferred` solely for speed) |
 
-## 2. Four Measurement Rules That Prevent Self-Inflicted Outages
+## 3. Why `ip-api` Alone Is Not Enough (Field Incident)
+
+A real Charter/Spectrum residential exit (`AS12271`, `hosting=false`, `proxy=false`, clean on Firehol / IPsum / Spamhaus / X4BNet) still scored **Scamalytics Fraud Score = 92** because the same home-broadband host had been listed on a commercial residential-proxy pool (IPRoyal, seen 7 consecutive days), flagged by **OpenResProxy**, and reported on **AbuseIPDB** for automated bot traffic within the same week.
+
+**Design takeaway**: Static ASN / offline blocklists cannot catch *freshly tainted real residential IPs*. Keep **orthogonal signals** separated:
+
+1. **L1 offline (0 quota)** — `nanoip-org/residential-asn-dataset`, `openasn/openasn`, plus optional `stamparm/ipsum`, `firehol/blocklist-ipsets`, `X4BNet/lists_vpn`, `brianhama/bad-asn-list`.
+2. **L2 event-driven JSON APIs (`automation/reputation.py`)** — Query **only when the egress IP changes or cache TTL expires** (default `10800s`), cutting quota burn by >90%. Recommended providers: `proxycheck.io`, `api.ipapi.is`, and `AbuseIPDB APIv2`. Never scrape HTML pages inside cron loops.
+3. **L3 manual deep audit (on demand)** — [`xykt/IPQuality`](https://github.com/xykt/IPQuality) (and [`zouchenzhen/proxy-audit`](https://github.com/zouchenzhen/proxy-audit) for batch node screening).
+4. **L4 real business SLI** — HTTP 403/429 and Cloudflare Turnstile challenge rates are the ground truth; external risk scores are predictors.
+
+## 4. Three-State Semantics, Tier Isolation & Circuit Breaker
+
+- **Three verdicts**: `CLEAN` | `TAINTED` | `UNKNOWN`. Never convert `UNKNOWN` (timeout, 429, missing API key) into `99` and never treat score `0` as falsy.
+- **Tier isolation (blast radius)**:
+  - `tier0` (signup, payment, primary accounts): use a dedicated low-reuse exit; **fail-closed** on `TAINTED` or circuit open.
+  - `tier1` (daily AI / X / Google): keep sticky when healthy; switch on `TAINTED` unless the circuit breaker is open.
+  - `tier2` (disposable browsing): keep any reachable exit.
+- **Circuit breaker**: Track switches inside a sliding window (default `3` switches per `1800s`). When a shared pool is broadly tainted, stop thrashing, mark it `DEGRADED`, and alert rather than burning quota or breaking sessions.
+
+## 5. Four Measurement Rules That Prevent Self-Inflicted Outages
 
 1. **Never use `score or 99`**: A purity score of `0` is the *best* score, and Python's `or` treats `0` as falsy and turns it into `99`! Always use `score if score is not None else "UNKNOWN"`.
 2. **Probe the measurement path first**: If your local probe path is broken, every candidate silently looks "dead". Fail loudly and abort the refresh cycle — never wipe a healthy active exit on a measurement outage.
