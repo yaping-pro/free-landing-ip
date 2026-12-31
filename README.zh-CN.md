@@ -8,8 +8,8 @@
 * **三条硬承诺**：原订阅链接不变 · 宁可断网绝不偷跑回机房 IP（Fail-Closed） · 专为 `512 MB–1 GB` 小鸡优化（**无需 Docker**）。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/architecture-dark.svg">
-  <img alt="free-landing-ip 无 Docker 架构图" src="./docs/assets/architecture-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/architecture-dark.zh-CN.svg">
+  <img alt="free-landing-ip 无 Docker 架构图" src="./docs/assets/architecture-light.zh-CN.svg" width="100%">
 </picture>
 
 ---
