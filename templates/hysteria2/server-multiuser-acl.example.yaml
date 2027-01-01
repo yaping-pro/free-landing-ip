@@ -1,0 +1,61 @@
+# Hysteria v2.14.0+ multi-user ACL landing gateway (loopback-only sidecars)
+#
+# Use case:
+#   Expose dedicated residential landing nodes (Route A US + Route B JP/KR) on
+#   a secondary VPS WITHOUT opening extra public ports or touching your primary
+#   entry VPS. Legacy single-password clients stay connected via `direct`.
+#
+# Prerequisites:
+#   - Hysteria >= v2.14.0 (expression-based `acl.rules` with `auth.id`)
+#   - Loopback-only sidecars listening on 127.0.0.1:18081 / 18084 / 18085
+#   - Copy `auth.example.sh` to `/etc/hysteria/auth.sh` (root:hysteria, chmod 0750)
+
+listen: :36443
+
+tls:
+  cert: /etc/hysteria/cert.crt
+  key: /etc/hysteria/cert.key
+
+obfs:
+  type: salamander
+  salamander:
+    password: REPLACE_WITH_OBFS_PASSWORD
+
+auth:
+  type: command
+  command: /etc/hysteria/auth.sh
+
+masquerade:
+  type: proxy
+  proxy:
+    url: https://www.bing.com/
+    rewriteHost: true
+
+outbounds:
+  - name: direct
+    type: direct
+  - name: route_us
+    type: socks5
+    socks5:
+      addr: 127.0.0.1:18081
+  - name: route_jp
+    type: socks5
+    socks5:
+      addr: 127.0.0.1:18084
+  - name: route_kr
+    type: socks5
+    socks5:
+      addr: 127.0.0.1:18085
+
+acl:
+  rules:
+    # Block QUIC (UDP:443) on residential landing paths so browsers fall back to TCP cleanly
+    - outbound: reject
+      match: '(auth.id == "home-us" || auth.id == "home-jp" || auth.id == "home-kr") && proto == "udp" && dst.port == 443'
+    - outbound: route_us
+      match: 'auth.id == "home-us"'
+    - outbound: route_jp
+      match: 'auth.id == "home-jp"'
+    - outbound: route_kr
+      match: 'auth.id == "home-kr"'
+    - outbound: direct

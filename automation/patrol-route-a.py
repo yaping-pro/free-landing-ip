@@ -42,7 +42,7 @@ CB_PATH = Path(os.getenv("FLIP_CB_PATH", "/var/lib/free-landing-ip/route-a-cb.js
 
 SIDECAR_CFG = Path(os.getenv("FLIP_ROUTE_A_CFG", "/etc/free-landing-ip/route-a-gateway.yaml"))
 SIDECAR_SERVICE = os.getenv("FLIP_ROUTE_A_SERVICE", "flip-route-a-mihomo.service")
-BIND_ADDR = os.getenv("FLIP_ROUTE_A_BIND_ADDR", "100.78.156.67")
+BIND_ADDR = os.getenv("FLIP_ROUTE_A_BIND_ADDR", "127.0.0.1")
 LISTEN_PORT = int(os.getenv("FLIP_ROUTE_A_LISTEN_PORT", "18081"))
 MIHOMO_BIN = os.getenv("FLIP_MIHOMO_BIN", "/usr/local/bin/mihomo")
 

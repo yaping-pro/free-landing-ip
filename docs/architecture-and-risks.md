@@ -34,7 +34,19 @@ Rather than stuffing incompatible backends into one script, each route implement
 - **Route B (`vpngate`)**: Public pool, no account. Goal = **post-connect geo/hosting verification + `min_keep=1`**.
 - **Route C (`proxyip`)**: High-churn public SNI pool. Goal = **dedup + ASN/risk filtering + isolation** inside `CF-Fallback`.
 
-## 5. Honest Risks, Optional Endgame & Explicit Non-Goals
+## 5. Dual-VPS Decoupling & 1 GB RAM Survival Patterns (Field-Verified)
+
+When you have two `1 GB` free-tier VPS nodes (e.g. a primary entry node and a secondary standby node), **do not** run churning free-pool patrols on the same core that carries your daily traffic:
+
+1. **Active-Active Role Separation (Zero Restart Blast Radius)**:
+   - **Primary Entry VPS**: Runs only your static core (`sing-box` + optional DERP/sub) with **zero** periodic pool refreshes and **zero** cross-host dependencies. Daily connections never drop when a free residential node rotates.
+   - **Secondary Landing VPS**: Runs isolated `127.0.0.1` loopback sidecars (`flip-route-a-mihomo` on `:18081` for URnetwork US; `flip-jpkr-mihomo` on `:18084–18087` for VPN Gate JP/KR) plus `patrol-route-a.py` (with circuit breaker + previous-provider rollback) and `refresh-jpkr.py` (healthy-skip + SoftEther/Tsukuba exclusion).
+   - **Single-Port Multi-User Ingress**: Reuse your secondary VPS's existing Hysteria `v2.14.0+` port with `auth.type: command` and expression-based `acl.rules` (see [`templates/hysteria2/server-multiuser-acl.example.yaml`](../templates/hysteria2/server-multiuser-acl.example.yaml) and [`auth.example.sh`](../templates/hysteria2/auth.example.sh)). Legacy single-password clients stay connected on `direct`, while `home-us/jp/kr` route cleanly to `127.0.0.1:1808x` with `UDP:443` blocked and **zero extra public or overlay ports exposed**.
+2. **Replace `warp-svc` (~300 MB RSS) with Native `sing-box` WireGuard**:
+   - On a `969 MB` VPS, the official `warp-svc` daemon alone can consume `~300 MB` RSS (`>30%` of RAM) and push swap past `500 MB`.
+   - Replacing `warp-svc` with a native `sing-box` `endpoints` WireGuard tunnel (`162.159.192.x:2408`, `mtu: 1280`, 3-byte `reserved`) keeps AI/WARP egress local with **zero extra daemon** and doubled our measured available RAM (`320 MB -> 634 MB`, swap `578 MB -> 181 MB`).
+
+## 6. Honest Risks, Optional Endgame & Explicit Non-Goals
 
 - Volunteer and public exits **disconnect and drift**. Never promise permanent static IPs.
 - **Keep data plane off home NAT / overlay relays**: Screening/ranking (control plane) can run on a separate home node, but live exit traffic should terminate on the public VPS directly. Use a single static `mihomo` binary (`MemoryMax=128M`, **`OOMScoreAdjust=300`**, Top 5 per country) instead of Docker on `1 GB` VPS nodes so core services stay protected under OOM pressure.
