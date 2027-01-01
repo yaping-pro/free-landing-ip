@@ -32,17 +32,65 @@ API_URLS = (
 APPLY_SCRIPT = Path("/usr/local/lib/free-landing-ip/apply-jpkr.py")
 CURRENT_CFG = Path("/etc/free-landing-ip/jpkr-gateway.yaml")
 STATE_PATH = Path("/var/lib/free-landing-ip/jpkr-refresh-status.json")
+ASN_DB_PATH = Path("/usr/local/lib/free-landing-ip/residential-asns.json")
 
+BIND_ADDR = os.getenv("FLIP_JPKR_BIND_ADDR", "127.0.0.1")
 TARGET_COUNTRIES = ("JP", "KR")
 MAX_PER_COUNTRY = 8
 MIN_KEEP_PER_COUNTRY = 2
 HEALTH_URL = "http://cp.cloudflare.com/generate_204"
 HEALTH_STATUS = 204
 
+EXCLUDED_HOST_SUBSTRINGS = ("public-vpn-",)
+EXCLUDED_OPERATOR_SUBSTRINGS = ("softether", "tsukuba", "university of tsukuba")
+EXCLUDED_IP_PREFIXES = ("219.100.37.",)
+
 
 def _extract_block(ovpn: str, tag: str) -> str:
     m = re.search(rf"<{tag}>(.*?)</{tag}>", ovpn, flags=re.S | re.I)
     return m.group(1).strip() + "\n" if m else ""
+
+
+def _is_excluded_row(row: dict[str, str], ip: str, hostname: str) -> bool:
+    h_low = hostname.lower()
+    op_low = (row.get("Operator") or "").lower()
+    if any(sub in h_low for sub in EXCLUDED_HOST_SUBSTRINGS):
+        return True
+    if any(sub in op_low for sub in EXCLUDED_OPERATOR_SUBSTRINGS):
+        return True
+    if any(ip.startswith(pfx) for pfx in EXCLUDED_IP_PREFIXES):
+        return True
+    return False
+
+
+def _probe_port_healthy(port: int, expected_cc: str, timeout: int = 8) -> tuple[bool, str]:
+    proxy = f"socks5h://{BIND_ADDR}:{port}"
+    proc = subprocess.run(
+        [
+            "curl", "-fsS", "--max-time", str(timeout), "-x", proxy,
+            "http://ip-api.com/json/?fields=status,countryCode,isp,hosting,query",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        return False, "unreachable"
+    try:
+        d = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return False, "invalid_json"
+    if d.get("status") != "success":
+        return False, "ip_api_failed"
+    cc = str(d.get("countryCode") or "").upper()
+    isp_low = str(d.get("isp") or "").lower()
+    ip = str(d.get("query") or "")
+    if cc != expected_cc:
+        return False, f"wrong_cc:{cc}"
+    if bool(d.get("hosting")):
+        return False, "hosting"
+    if any(sub in isp_low for sub in EXCLUDED_OPERATOR_SUBSTRINGS) or any(ip.startswith(p) for p in EXCLUDED_IP_PREFIXES):
+        return False, f"excluded_isp:{isp_low}"
+    return True, f"{cc}:{isp_low[:24]}"
 
 
 def _parse_ovpn_to_mihomo(row: dict[str, str], idx: int) -> dict[str, Any] | None:
@@ -52,7 +100,7 @@ def _parse_ovpn_to_mihomo(row: dict[str, str], idx: int) -> dict[str, Any] | Non
     ip = (row.get("IP") or "").strip()
     hostname = (row.get("#HostName") or f"vpn{idx}").strip()
     b64 = (row.get("OpenVPN_ConfigData_Base64") or "").strip()
-    if not ip or not b64:
+    if not ip or not b64 or _is_excluded_row(row, ip, hostname):
         return None
 
     try:
@@ -202,10 +250,10 @@ def build_gateway_yaml(jp_nodes: list[dict[str, Any]], kr_nodes: list[dict[str, 
             "nameserver": ["1.1.1.1", "8.8.8.8"],
         },
         "listeners": [
-            {"name": "in-jp", "type": "mixed", "port": 18084, "listen": "127.0.0.1"},
-            {"name": "in-kr", "type": "mixed", "port": 18085, "listen": "127.0.0.1"},
-            {"name": "in-jp-alt", "type": "mixed", "port": 18086, "listen": "127.0.0.1"},
-            {"name": "in-kr-alt", "type": "mixed", "port": 18087, "listen": "127.0.0.1"},
+            {"name": "in-jp", "type": "mixed", "port": 18084, "listen": BIND_ADDR},
+            {"name": "in-kr", "type": "mixed", "port": 18085, "listen": BIND_ADDR},
+            {"name": "in-jp-alt", "type": "mixed", "port": 18086, "listen": BIND_ADDR},
+            {"name": "in-kr-alt", "type": "mixed", "port": 18087, "listen": BIND_ADDR},
         ],
         "proxies": jp_nodes + kr_nodes,
         "proxy-groups": [
@@ -315,6 +363,21 @@ def write_status(payload: dict[str, Any]) -> None:
 
 def main() -> int:
     import time
+
+    force = "--force" in sys.argv
+    if not force and CURRENT_CFG.exists():
+        jp_ok, jp_note = _probe_port_healthy(18084, "JP")
+        kr_ok, kr_note = _probe_port_healthy(18085, "KR")
+        if jp_ok and kr_ok:
+            msg = {
+                "ts": int(time.time()),
+                "action": "SKIPPED_HEALTHY",
+                "jp": jp_note,
+                "kr": kr_note,
+            }
+            write_status(msg)
+            print(json.dumps(msg, ensure_ascii=False))
+            return 0
 
     buckets = fetch_vpngate_candidates()
     jp_nodes = buckets.get("JP", [])
